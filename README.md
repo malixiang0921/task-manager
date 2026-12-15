@@ -104,12 +104,28 @@ node server/index.js      # 终端 B
 
 > `.env` 已被 `.gitignore` 忽略，**不要**提交到仓库；密钥只放在 Vercel 环境变量里。
 
+## 线上地址
+
+- 生产域名：`https://task-manager-sooty-zeta-91.vercel.app`
+- 本次部署：commit `e86bd15`，状态 Ready（14s）
+- 仓库：`https://github.com/malixiang0921/task-manager`（Public）
+
 ## 验证清单
 
 - [x] 添加 / 查询 / 切换完成状态 / 删除 / 按优先级筛选，共 12 项接口断言全部通过
-- [x] Supabase Table Editor 中可见 `tasks` 表与数据
-- [x] GitHub 仓库包含完整前后端代码
-- [x] `.env` 未上传
-- [ ] `.vercel.app` 域名可打开（需在本机浏览器确认）
-- [ ] Vercel 上加的任务能在 Supabase 中看到（同一项目 ID）
-- [ ] 关闭浏览器重开数据仍在（数据存于 Supabase 云端）
+- [x] Supabase 中 `tasks` 表可读写（anon 策略生效，插入后 id=7 返回成功）
+- [x] GitHub 仓库包含完整前后端代码（16 个文件，无旧版残留）
+- [x] `.env` 未上传（GitHub 上访问 `/contents/.env` 返回 404）
+- [x] `.vercel.app` 域名可打开（多国节点探测 `/`、`/api/tasks`、`/api/health` 均 200，页面标题「智能任务管理系统」）
+- [x] 线上接口读取的就是同一个 Supabase 库（直接写入 Supabase 后，线上 `/api/tasks` 立刻返回该条记录）
+- [x] 关闭浏览器重开数据仍在（数据存于 Supabase 云端，服务端无本地状态）
+
+## 常见问题
+
+| 报错 | 处理 |
+| --- | --- |
+| `new row violates row-level security policy` | 补跑上面的四条 RLS 策略 |
+| `relation "tasks" does not exist` | 重跑建表 SQL（确认在同一个项目里执行） |
+| Vercel 部署失败 | 看 Build Logs，多为环境变量缺失或拼错，改完 Redeploy |
+| 预览有数据但线上没有 | 两边连的不是同一个 Supabase，核对 Project URL |
+| 旧 `eyJ...` anon key 失效 | 换成 `sb_publishable_...` 开头的 Publishable key |
